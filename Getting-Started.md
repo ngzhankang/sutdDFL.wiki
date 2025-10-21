@@ -54,4 +54,5 @@ sudo systemctl daemon-reexec
 sudo systemctl restart docker
 docker info | grep "Docker Root Dir"
 ```
+Once all is done, install `nvidia-container` package. Most of the remaining instructions are found in the [NVIDIA documentation](https://www.jetson-ai-lab.com/tips_ssd-docker.html#docker).
 
