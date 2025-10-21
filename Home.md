@@ -1,4 +1,4 @@
-1. [SUTD DFL](#sutd-dfl
+1. [SUTD DFL](#sutd-dfl)
 2. [Members](#members)
 
 SUTD DFL
