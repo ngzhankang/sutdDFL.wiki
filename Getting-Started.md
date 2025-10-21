@@ -1,7 +1,7 @@
 Contents
 ---
 1. [Our Specs](#our-specs)
-2. [Setting up NVIDIA Jetson Orin Nano Dev Kit with only microSD]()#setting-up-nvidia-jetson-orin-nano-dev-kit-with-only-microsd
+2. [Setting up NVIDIA Jetson Orin Nano Dev Kit with only microSD](#setting-up-nvidia-jetson-orin-nano-dev-kit-with-only-microsd)
 3. [Setting up Docker to store experiments](#setting-up-docker-to-store-experiments)
 
 
