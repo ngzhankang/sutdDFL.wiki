@@ -3,7 +3,8 @@ Contents
 1. [Our Specs](#our-specs)
 2. [Setting up NVIDIA Jetson Orin Nano Dev Kit with only microSD](#setting-up-nvidia-jetson-orin-nano-dev-kit-with-only-microsd)
 3. [Setting up Docker to store experiments](#setting-up-docker-to-store-experiments)
-4. [Bringing NVIDIA FLARE for project](#bringing-nvidia-flare-for-project)
+4. [Creating a Docker Container](#creating-a-docker-container)
+5. [Building And Running The Container](#building-and-running-the-container)
 
 
 Our Specs
@@ -58,7 +59,7 @@ docker info | grep "Docker Root Dir"
 Once all is done, install `nvidia-container` package. Most of the remaining instructions are found in the [NVIDIA documentation](https://www.jetson-ai-lab.com/tips_ssd-docker.html#docker).
 
 
-Bringing NVIDIA FLARE for project
+Creating a Docker Container
 ---
 It is highly recommended to install NVIDIA FLARE in a virtual environment if you are not using Containerized Deployment with Docker as recommended [in the docs](https://nvflare.readthedocs.io/en/2.4.0/getting_started.html#install-nvidia-flare-in-a-virtual-environment). But in this case to ensure sustainability and scalability, we are going to use [docker](https://nvflare.readthedocs.io/en/2.4.0/getting_started.html#containerized-deployment-with-docker). If your JetPack is a 6.2.1, the SDK already includes the NVIDIA Container Toolkit. More info on [here](https://docs.nvidia.com/jetson/jetpack/install-setup/index.html)
 ```bash
@@ -92,13 +93,55 @@ Your output should resemble the following output:
 |  No running processes found                                                           |
 +---------------------------------------------------------------------------------------+
 ```
-For me, I prefer to create a new folder called `SUTD` for file management purpose. Once created, make a new Dockerfile to capture base requirements and dependencies.
+For file management purposes, create a new folder called `SUTD` and a Dockerfile there.
 ```bash
 cd ~
 mkdir SUTD
+cd SUTD
 touch Dockerfile
 ```
-Using any text editor to edit the Dockerfile and paste the following:
-```bash
+Open the Dockerfile with any text editor and paste the following:
+```dockerfile
+# set the argument to use NVIDIA jetson-optimized PyTorch base image matching JetPack 6.2.1
+ARG PYTORCH_IMAGE=nvcr.io/nvidia/l4t-pytorch:r35.2.1-pth2.0-py3
+FROM ${PYTORCH_IMAGE}
 
+# set the working directory inside the container
+WORKDIR /app
+
+# upgrade pip to latest version, install NVIDIA FLARE and additional python packages
+RUN python3 -m pip install -U pip
+RUN python3 -m pip install setuptools torchvision jupyter nvflare
+
+# copy training script into container
+COPY . /app
+
+# set environment variables to enable GPU support inside container
+ENV NVIDIA_VISIBLE_DEVICES=all
+ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility
+
+# expose jupyter default port
+EXPOSE 8888
+
+# start jupyter notebook server on container startup
+CMD ["jupyter", "notebook", "--ip=0.0.0.0", "--allow-root", "--no-browser", "--NotebookApp.token=''"]
 ```
+
+Building And Running The Container
+---
+Build the docker image using:
+```bash
+sudo docker build -t benchmarkTest-jetson-jupyter-image
+```
+Run the container with GPU support, shared network, port forwarding, and volume mounting to access your local project files from within the container:
+```bash
+sudo docker run --runtime nvidia --net=host -p 8888:8888 -v /home/<YOUR_USERNAME>/SUTD:/app benchmarkTest-jetson-jupyter-image
+```
+
+You can now access the Jupyter Notebook server on your Jetson or a connected computer by navigating to:
+```url
+http://<JETSON_IP>:8888
+```
+
+
+
