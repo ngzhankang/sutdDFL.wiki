@@ -5,6 +5,7 @@ Contents
 3. [Setting up Docker to store experiments](#setting-up-docker-to-store-experiments)
 4. [Creating a Docker Container](#creating-a-docker-container)
 5. [Building And Running The Container](#building-and-running-the-container)
+6. [Configuring Project in VS Code](#configuring-project-in-vs-code)
 
 
 Our Specs
@@ -143,5 +144,8 @@ You can now access the Jupyter Notebook server on your Jetson or a connected com
 http://<JETSON_IP>:8888
 ```
 
+Configuring Project in VS Code
+---
+To edit the project files, or folders, simply open the entire folder in your desired IDE. In this case, we chose VSCode to develop. If you intend to edit or do some benchmarking in a Jupyter Notebook, simply copy the url provided from Docker when you build your image. See address from [here](#building-and-running-the-container).
 
-
+In your VSCode, right-click your notebook and choose "Open With → Notebook Editor.". VS Code will either use a local kernel (if you have Python/Jupyter locally), or you can connect to your running Docker Jupyter server by specifying the appropriate URL (see the “Jupyter server: Specify URI” in the command palette).
