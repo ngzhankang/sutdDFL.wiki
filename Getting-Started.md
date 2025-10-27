@@ -138,6 +138,10 @@ Run the container with GPU support, shared network, port forwarding, and volume 
 ```bash
 sudo docker run --runtime nvidia --net=host -p 8888:8888 -v /home/<YOUR_USERNAME>/SUTD:/app benchmarkTest-jetson-jupyter-image
 ```
+If you want to do direct testing/troubleshooting of the docker container, use this command:\
+```bash
+sudo docker run --runtime nvidia --net=host -it -v /home/<your-username>/SUTD:/app mlp-jetson-jupyter-image /bin/bash
+```
 
 You can now access the Jupyter Notebook server on your Jetson or a connected computer by navigating to:
 ```url
