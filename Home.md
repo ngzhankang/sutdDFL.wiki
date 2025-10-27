@@ -7,6 +7,6 @@ Lorem Ipsum
 
 Members
 ---
-- Member1
-- Member2
-- Member3
+- Prof Marie Therese SIEW
+- Lucas LIEW
+- NG Zhan Kang
