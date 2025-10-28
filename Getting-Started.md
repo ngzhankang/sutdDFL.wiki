@@ -136,7 +136,7 @@ Building And Running The Container
 ---
 Build the docker image using:
 ```bash
-sudo docker build -t benchmarkTest-jetson-jupyter-image .
+sudo docker build --net=host -t benchmarkTest-jetson-jupyter-image .
 ```
 Run the container with GPU support, shared network, port forwarding, and volume mounting to access your local project files from within the container:
 ```bash
