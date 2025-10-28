@@ -48,7 +48,8 @@ sudo nano /etc/docker/daemon.json
 Add, then save and exit.:
 ```json
 {
-  "data-root": "/mnt/microsd/docker"
+  "data-root": "/mnt/microsd/docker",
+  "dns": ["8.8.8.8", "8.8.4.4"]
 }
 ```
 Finally, restart docker. and verify if its working. You should see something like: `Docker Root Dir: /mnt/microsd/docker`.
