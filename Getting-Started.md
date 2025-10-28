@@ -105,15 +105,15 @@ touch Dockerfile
 Open the Dockerfile with any text editor and paste the following:
 ```dockerfile
 # set the argument to use NVIDIA jetson-optimized PyTorch base image matching JetPack 6.2.1
-ARG PYTORCH_IMAGE=nvcr.io/nvidia/l4t-pytorch:r35.2.1-pth2.0-py3
-FROM ${PYTORCH_IMAGE}
+FROM dustynv/jetson-inference:r36.3.0
 
 # set the working directory inside the container
 WORKDIR /app
 
 # upgrade pip to latest version, install NVIDIA FLARE and additional python packages
-RUN python3 -m pip install -U pip
-RUN python3 -m pip install setuptools torchvision jupyter nvflare
+RUN apt-get update && apt-get install -y bash && \
+    python3 -m pip install -U pip && \
+    python3 -m pip install setuptools torchvision jupyter nvflare
 
 # copy training script into container
 COPY . /app
@@ -126,6 +126,7 @@ ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility
 EXPOSE 8888
 
 # start jupyter notebook server on container startup
+#ENTRYPOINT ["python3", "flare_client/client.py"]
 CMD ["jupyter", "notebook", "--ip=0.0.0.0", "--allow-root", "--no-browser", "--NotebookApp.token=''"]
 ```
 
