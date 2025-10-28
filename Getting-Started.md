@@ -140,7 +140,7 @@ sudo docker build --network=host -t benchmarkTest-jetson-jupyter-image .
 ```
 Run the container with GPU support, shared network, port forwarding, and volume mounting to access your local project files from within the container:
 ```bash
-sudo docker run --runtime nvidia --net=host -p 8888:8888 -v /home/<YOUR_USERNAME>/SUTD:/app benchmarkTest-jetson-jupyter-image
+sudo docker run --runtime nvidia --net=host -v /home/<YOUR_USERNAME>/SUTD:/app benchmarkTest-jetson-jupyter-image
 ```
 If you want to do direct testing/troubleshooting of the docker container, use this command:\
 ```bash
