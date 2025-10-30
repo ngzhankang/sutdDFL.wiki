@@ -110,15 +110,14 @@ Open the Dockerfile with any text editor and paste the following:
 > [The pytorch image](https://catalog.ngc.nvidia.com/orgs/nvidia/containers/l4t-pytorch/tags?version=r35.2.1-pth2.0-py3) from NVIDIA was last revised really long ago, hence i used the [pre-built docker](https://github.com/dusty-nv/jetson-inference/blob/master/docs/aux-docker.md#running-the-docker-container) image directly from the moderator in NVIDIA.
 ```dockerfile
 # set the argument to use NVIDIA jetson-optimized PyTorch base image matching JetPack 6.2.1
-FROM dustynv/jetson-inference:r36.3.0
+FROM nvcr.io/nvidia/pytorch:25.06-py3
 
 # set the working directory inside the container
 WORKDIR /app
 
 # upgrade pip to latest version, install NVIDIA FLARE and additional python packages
-RUN apt-get update && apt-get install -y bash && \
-    python3 -m pip install -U pip && \
-    python3 -m pip install setuptools torchvision jupyter nvflare
+RUN apt-get update && apt-get install -y bash && rm -rf /var/lib/apt/lists/* && python3 -m pip install -U pip setuptools torchvision jupyter
+# nvflaree
 
 # copy training script into container
 COPY . /app
