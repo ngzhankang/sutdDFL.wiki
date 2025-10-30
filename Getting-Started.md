@@ -11,6 +11,9 @@ Contents
 Our Specs
 ---
 - NVIDIA Jetson Orin Nano Dev Kit, JetPack 6.2.1
+- CUDA 12.6
+- CUDA Driver 540.4.0
+- Ubuntua: 22.04.5  LTS
 - DP to HDMI Cable
 - 128GB A2 microSD (Best for write speed to be > 30MB/s. We chose either a U3/V30 and A1/A2 microSD card).
 - External monitor, a mouse, and a keyboard.
