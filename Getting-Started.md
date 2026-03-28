@@ -2,6 +2,7 @@ Contents
 ---
 1. [Our Specs](#our-specs)
 2. [Setting up NVIDIA Jetson Orin Nano Dev Kit with only microSD](#setting-up-nvidia-jetson-orin-nano-dev-kit-with-only-microsd)
+3. [Setting up Wifi Connection (How would you even `sudo update` if you don't?)](#setting-up-wifi-connection-how-would-you-even-sudo-update-if-you-dont)
 3. [Setting up Docker to store experiments](#setting-up-docker-to-store-experiments)
 4. [Creating a Docker Container](#creating-a-docker-container)
 5. [Building And Running The Container](#building-and-running-the-container)
@@ -23,6 +24,32 @@ Setting up NVIDIA Jetson Orin Nano Dev Kit with only microSD
 ---
 Most of the info to set up can be found from the [NVIDIA Jetson Website](https://www.jetson-ai-lab.com/initial_setup_jon_sdkm.html).
  
+
+Setting up Wifi Connection (How would you even `sudo update` if you don't?)
+---
+[Reference](https://www.jetson-ai-lab.com/archive/hackathon.html#wi-fi-connection)
+This part comes handy if you are operating the Jetson in headless mode.
+```bash
+sudo nmcli device wifi connect ${WIFI_SSID} password ${WIFI_PASSWORD}
+```
+> [!NOTE]
+> Replace `${WIFI_SSID}` and `${WIFI_PASSWORD}` with the actual Wi-Fi facility information.
+Once you have your Jetson on the Wi-Fi network, you can try connect to the Jetson via Wi-Fi from your PC also connected to the same Wi-Fi network.<br>
+First check what IP address your Jetson got assigned on the wireless network interface.
+```bash
+ip addr
+```
+Then try to SSH in using the IP address.
+```bash
+ssh jetson@${JETSON_WIFI_IP}
+```
+> [!NOTE]
+> Replace `${JETSON_WIFI_IP}` with the actual IP address that you found in above step.
+
+> [!NOTE]
+> Sometimes, the Wi-Fi network policy is set up in such way that it does not allow device-to-device connection (like blocking SSH port).
+> USB Device Mode still allows you to communicate to Jetson via the USB cable from your PC locally, but that would limit only one PC to access Jetson.
+> If you want to have multiple PCs (like of your team members) access Jetson as a server at the same time, but the Wi-Fi network does not allow device-to-device connection, one alternative solution is to bring a Wi-Fi router and form a local network.
  
 Setting up Docker to store experiments
 ---
