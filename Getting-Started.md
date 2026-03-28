@@ -6,7 +6,8 @@ Contents
 3. [Setting up Docker to store experiments](#setting-up-docker-to-store-experiments)
 4. [Creating a Docker Container](#creating-a-docker-container)
 5. [Building And Running The Container](#building-and-running-the-container)
-6. [Configuring Project in VS Code](#configuring-project-in-vs-code)
+6. [Creating a Docker Container, build, run, and distribute to other Jetson devices](#creating-a-docker-container-build-run-and-distribute-to-other-jetson-devices)
+7. [Configuring Project in VS Code](#configuring-project-in-vs-code)
  
  
 Our Specs
@@ -176,28 +177,19 @@ Open the Dockerfile with any text editor and paste the following:
 > Since we volume-mount `/home/<YOUR_USERNAME>/SUTD:/app` at runtime (see [Building And Running The Container](#building-and-running-the-container)), the `COPY . /app` line in the Dockerfile is overridden by the mount. The `COPY` is still useful for standalone runs without the volume mount, but during development, your live files come from the host, not the build-time copy.
  
 ```dockerfile
-# set the argument to use NVIDIA jetson-optimized PyTorch base image matching JetPack 6.2.1
-FROM nvcr.io/nvidia/pytorch:25.06-py3
- 
-# set the working directory inside the container
+FROM dustynv/pytorch:2.7-r36.4.0
+
 WORKDIR /app
- 
-# upgrade pip to latest version, install NVIDIA FLARE and additional python packages
-RUN apt-get update && apt-get install -y bash && rm -rf /var/lib/apt/lists/* && python3 -m pip install -U pip setuptools torchvision jupyter
-# nvflaree
- 
-# copy training script into container
+
+RUN pip3 install --no-cache-dir jupyter
+
 COPY . /app
- 
-# set environment variables to enable GPU support inside container
+
 ENV NVIDIA_VISIBLE_DEVICES=all
 ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility
- 
-# expose jupyter default port
+
 EXPOSE 8888
- 
-# start jupyter notebook server on container startup
-#ENTRYPOINT ["python3", "flare_client/client.py"]
+
 CMD ["jupyter", "notebook", "--ip=0.0.0.0", "--allow-root", "--no-browser", "--NotebookApp.token=''"]
 ```
  
@@ -205,21 +197,58 @@ Building And Running The Container
 ---
 Build the docker image using:
 ```bash
-sudo docker build --network=host -t sutd-dfl-jetson-image .
+sudo docker build --network=host -t sutd-dfl-jetson .
 ```
+> [!WARNING]
+> If you are working on multiple Jetson Devices that are connected to the same Wifi, please refer to [here](#creating-a-docker-container-build-run-and-distribute-to-other-jetson-devices) instead. Otherwise continue with the below steps. 
+
 Run the container with GPU support, shared network, port forwarding, and volume mounting to access your local project files from within the container:
 ```bash
-sudo docker run --runtime nvidia --net=host -v /home/<YOUR_USERNAME>/SUTD:/app sutd-dfl-jetson-image
+sudo docker run --runtime nvidia --net=host -v /home/<YOUR_USERNAME>/SUTD:/app sutd-dfl-jetson
 ```
 If you want to do direct testing/troubleshooting of the docker container, use this command:
 ```bash
-sudo docker run --runtime nvidia --net=host -it -v /home/<YOUR_USERNAME>/SUTD:/app sutd-dfl-jetson-image /bin/bash
+sudo docker run --runtime nvidia --net=host -it -v /home/<YOUR_USERNAME>/SUTD:/app sutd-dfl-jetson /bin/bash
 ```
  
 You can now access the Jupyter Notebook server on your Jetson or a connected computer by navigating to:
 ```url
 http://<JETSON_IP>:8888
 ```
+
+
+Creating a Docker Container, build, run, and distribute to other Jetson devices
+---
+Once done building the container, verify if it works on the build node (the Jetson that you build on)
+```bash
+sudo docker run --runtime nvidia --net=host -it sutd-dfl-jetson:v1 python3 -c "import torch; print(torch.__version__); print('CUDA:', torch.cuda.is_available())"
+```
+Save the image as a `tar` file:
+```bash
+sudo docker save sutd-dfl-jetson:v1 | gzip > sutd-dfl-jetson-v1.tar.gz
+```
+Distribute to all other nodes. Create a simple script on your Mac (or whichever machine can SSH to all Jetsons):
+```bash
+#!/bin/bash
+# distribute.sh
+NODES=("sutdjetson2@192.168.x.x" "sutdjetson3@192.168.x.x" "sutdjetson4@192.168.x.x")
+IMAGE_FILE="sutd-dfl-jetson-v1.tar.gz"
+
+for node in "${NODES[@]}"; do
+    echo ">>> Deploying to $node"
+    scp $IMAGE_FILE $node:/tmp/
+    ssh $node "sudo docker load < /tmp/$IMAGE_FILE && rm /tmp/$IMAGE_FILE"
+    echo ">>> Done: $node"
+done
+```
+Run on every node:
+```bash
+sudo docker run --runtime nvidia --net=host -v /home/$USER/SUTD:/app sutd-dfl-jetson:v1
+```
+When you need to update, just bump the version tag (v2, v3, etc.), rebuild on the one node, and redistribute. This way every node in your cluster is guaranteed to have an identical environment.
+
+One important thing — make sure all your Jetsons are on the same JetPack version (6.2.1). The r36.2.0 base image is built for that L4T family, so mixing JetPack versions across the cluster could cause issues.
+
  
 Configuring Project in VS Code
 ---
