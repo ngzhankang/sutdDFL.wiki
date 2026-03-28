@@ -51,6 +51,7 @@ ssh jetson@${JETSON_WIFI_IP}
 > USB Device Mode still allows you to communicate to Jetson via the USB cable from your PC locally, but that would limit only one PC to access Jetson.
 > If you want to have multiple PCs (like of your team members) access Jetson as a server at the same time, but the Wi-Fi network does not allow device-to-device connection, one alternative solution is to bring a Wi-Fi router and form a local network.
  
+
 Setting up Docker to store experiments
 ---
 If you haven't install `pip3`, I suggest you to do so now.
