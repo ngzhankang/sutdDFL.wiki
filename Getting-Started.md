@@ -6,24 +6,24 @@ Contents
 4. [Creating a Docker Container](#creating-a-docker-container)
 5. [Building And Running The Container](#building-and-running-the-container)
 6. [Configuring Project in VS Code](#configuring-project-in-vs-code)
-
-
+ 
+ 
 Our Specs
 ---
 - NVIDIA Jetson Orin Nano Dev Kit, JetPack 6.2.1
 - CUDA 12.6
 - CUDA Driver 540.4.0
-- Ubuntua: 22.04.5  LTS
+- Ubuntu: 22.04.5 LTS
 - DP to HDMI Cable
 - 128GB A2 microSD (Best for write speed to be > 30MB/s. We chose either a U3/V30 and A1/A2 microSD card).
 - External monitor, a mouse, and a keyboard.
-
-
+ 
+ 
 Setting up NVIDIA Jetson Orin Nano Dev Kit with only microSD
 ---
 Most of the info to set up can be found from the [NVIDIA Jetson Website](https://www.jetson-ai-lab.com/initial_setup_jon_sdkm.html).
-
-
+ 
+ 
 Setting up Docker to store experiments
 ---
 If you haven't install `pip3`, I suggest you to do so now.
@@ -34,14 +34,22 @@ Identify the microSD card. It should be something like `/dev/mmcblk1p1`, then mo
 ```bash
 lsblk
 sudo mkdir -p /mnt/microsd
-sudo mount /dev/mmcblk1p1 /mtn/microsd
+sudo mount /dev/mmcblk1p1 /mnt/microsd
 ```
+ 
+> [!IMPORTANT]
+> The mount above will not persist after a reboot. To make it permanent, add an entry to `/etc/fstab`:
+> ```bash
+> echo "/dev/mmcblk1p1 /mnt/microsd ext4 defaults,nofail 0 2" | sudo tee -a /etc/fstab
+> ```
+> This ensures Docker can find its data-root directory after the Jetson restarts.
+ 
 Stop docker service.
 ```bash
 sudo systemctl stop docker
 ```
 Then move all the docker info into the microSD card.
-```
+```bash
 sudo rsync -aP /var/lib/docker/ /mnt/microsd/docker
 ```
 Once done, point docker to the new location
@@ -62,8 +70,8 @@ sudo systemctl restart docker
 docker info | grep "Docker Root Dir"
 ```
 Once all is done, install `nvidia-container` package. Most of the remaining instructions are found in the [NVIDIA documentation](https://www.jetson-ai-lab.com/tips_ssd-docker.html#docker).
-
-
+ 
+ 
 Creating a Docker Container
 ---
 It is highly recommended to install NVIDIA FLARE in a virtual environment if you are not using Containerized Deployment with Docker as recommended [in the docs](https://nvflare.readthedocs.io/en/2.4.0/getting_started.html#install-nvidia-flare-in-a-virtual-environment). But in this case to ensure sustainability and scalability, we are going to use [docker](https://nvflare.readthedocs.io/en/2.4.0/getting_started.html#containerized-deployment-with-docker). If your JetPack is a 6.2.1, the SDK already includes the NVIDIA Container Toolkit. More info on [here](https://docs.nvidia.com/jetson/jetpack/install-setup/index.html)
@@ -106,56 +114,63 @@ cd SUTD
 touch Dockerfile
 ```
 Open the Dockerfile with any text editor and paste the following:
-> [!NOTE]  
+> [!NOTE]
 > [The pytorch image](https://catalog.ngc.nvidia.com/orgs/nvidia/containers/l4t-pytorch/tags?version=r35.2.1-pth2.0-py3) from NVIDIA was last revised really long ago, hence i used the [pre-built docker](https://github.com/dusty-nv/jetson-inference/blob/master/docs/aux-docker.md#running-the-docker-container) image directly from the moderator in NVIDIA.
+ 
+> [!WARNING]
+> The base image `nvcr.io/nvidia/pytorch:25.06-py3` is the general NVIDIA PyTorch container built for x86. For Jetson (ARM/aarch64), you may need an L4T-specific image such as `nvcr.io/nvidia/l4t-pytorch:...` or the [dusty-nv containers](https://github.com/dusty-nv/jetson-containers). Verify the image pulls and runs correctly on your Orin Nano before proceeding.
+ 
+> [!NOTE]
+> Since we volume-mount `/home/<YOUR_USERNAME>/SUTD:/app` at runtime (see [Building And Running The Container](#building-and-running-the-container)), the `COPY . /app` line in the Dockerfile is overridden by the mount. The `COPY` is still useful for standalone runs without the volume mount, but during development, your live files come from the host, not the build-time copy.
+ 
 ```dockerfile
 # set the argument to use NVIDIA jetson-optimized PyTorch base image matching JetPack 6.2.1
 FROM nvcr.io/nvidia/pytorch:25.06-py3
-
+ 
 # set the working directory inside the container
 WORKDIR /app
-
+ 
 # upgrade pip to latest version, install NVIDIA FLARE and additional python packages
 RUN apt-get update && apt-get install -y bash && rm -rf /var/lib/apt/lists/* && python3 -m pip install -U pip setuptools torchvision jupyter
 # nvflaree
-
+ 
 # copy training script into container
 COPY . /app
-
+ 
 # set environment variables to enable GPU support inside container
 ENV NVIDIA_VISIBLE_DEVICES=all
 ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility
-
+ 
 # expose jupyter default port
 EXPOSE 8888
-
+ 
 # start jupyter notebook server on container startup
 #ENTRYPOINT ["python3", "flare_client/client.py"]
 CMD ["jupyter", "notebook", "--ip=0.0.0.0", "--allow-root", "--no-browser", "--NotebookApp.token=''"]
 ```
-
+ 
 Building And Running The Container
 ---
 Build the docker image using:
 ```bash
-sudo docker build --network=host -t benchmarkTest-jetson-jupyter-image .
+sudo docker build --network=host -t sutd-dfl-jetson-image .
 ```
 Run the container with GPU support, shared network, port forwarding, and volume mounting to access your local project files from within the container:
 ```bash
-sudo docker run --runtime nvidia --net=host -v /home/<YOUR_USERNAME>/SUTD:/app benchmarkTest-jetson-jupyter-image
+sudo docker run --runtime nvidia --net=host -v /home/<YOUR_USERNAME>/SUTD:/app sutd-dfl-jetson-image
 ```
-If you want to do direct testing/troubleshooting of the docker container, use this command:\
+If you want to do direct testing/troubleshooting of the docker container, use this command:
 ```bash
-sudo docker run --runtime nvidia --net=host -it -v /home/<your-username>/SUTD:/app mlp-jetson-jupyter-image /bin/bash
+sudo docker run --runtime nvidia --net=host -it -v /home/<YOUR_USERNAME>/SUTD:/app sutd-dfl-jetson-image /bin/bash
 ```
-
+ 
 You can now access the Jupyter Notebook server on your Jetson or a connected computer by navigating to:
 ```url
 http://<JETSON_IP>:8888
 ```
-
+ 
 Configuring Project in VS Code
 ---
 To edit the project files, or folders, simply open the entire folder in your desired IDE. In this case, we chose VSCode to develop. If you intend to edit or do some benchmarking in a Jupyter Notebook, simply copy the url provided from Docker when you build your image. See address from [here](#building-and-running-the-container).
-
-In your VSCode, right-click your notebook and choose "Open With → Notebook Editor.". VS Code will either use a local kernel (if you have Python/Jupyter locally), or you can connect to your running Docker Jupyter server by specifying the appropriate URL (see the “Jupyter server: Specify URI” in the command palette).
+ 
+In your VSCode, right-click your notebook and choose "Open With → Notebook Editor.". VS Code will either use a local kernel (if you have Python/Jupyter locally), or you can connect to your running Docker Jupyter server by specifying the appropriate URL (see the "Jupyter server: Specify URI" in the command palette).
