@@ -197,18 +197,24 @@ Building And Running The Container
 ---
 Build the docker image using:
 ```bash
-sudo docker build --network=host -t sutd-dfl-jetson .
+sudo docker build --network=host -t sutd-dfl-jetson:v1 .
 ```
+When you need to update, just bump the version tag (v2, v3, etc.), rebuild on the one node, and redistribute. This way every node in your cluster is guaranteed to have an identical environment.
+
 > [!WARNING]
 > If you are working on multiple Jetson Devices that are connected to the same Wifi, please refer to [here](#creating-a-docker-container-build-run-and-distribute-to-other-jetson-devices) instead. Otherwise continue with the below steps. 
 
+Verify that it work:
+```bash
+sudo docker run --runtime nvidia --net=host -it sutd-dfl-jetson:v1 python3 -c "import torch; print(torch.__version__); print('CUDA:', torch.cuda.is_available())"
+```
 Run the container with GPU support, shared network, port forwarding, and volume mounting to access your local project files from within the container:
 ```bash
-sudo docker run --runtime nvidia --net=host -v /home/<YOUR_USERNAME>/SUTD:/app sutd-dfl-jetson
+sudo docker run --runtime nvidia --net=host -v /home/<YOUR_USERNAME>/SUTD:/app sutd-dfl-jetson:v1
 ```
 If you want to do direct testing/troubleshooting of the docker container, use this command:
 ```bash
-sudo docker run --runtime nvidia --net=host -it -v /home/<YOUR_USERNAME>/SUTD:/app sutd-dfl-jetson /bin/bash
+sudo docker run --runtime nvidia --net=host -it -v /home/<YOUR_USERNAME>/SUTD:/app sutd-dfl-jetson:v1 /bin/bash
 ```
  
 You can now access the Jupyter Notebook server on your Jetson or a connected computer by navigating to:
