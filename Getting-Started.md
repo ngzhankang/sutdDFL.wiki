@@ -34,7 +34,7 @@ Identify the microSD card. It should be something like `/dev/mmcblk1p1`, then mo
 ```bash
 lsblk
 sudo mkdir -p /mnt/microsd
-sudo mount /dev/mmcblk1p1 /mnt/microsd
+sudo mount /dev/mmcblk0p1 /mnt/microsd
 ```
  
 > [!IMPORTANT]
