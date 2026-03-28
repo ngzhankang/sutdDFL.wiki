@@ -40,12 +40,22 @@ First check what IP address your Jetson got assigned on the wireless network int
 ```bash
 ip addr
 ```
-Then try to SSH in using the IP address.
+This will show something like `192.168.1.xxx`. Note that down. 
+Ensure that SSH is running on the Jetson Device.
 ```bash
-ssh jetson@${JETSON_WIFI_IP}
+sudo systemctl status ssh
+```
+If it's not running:
+```bash
+sudo systemctl enable ssh
+sudo systemctl start ssh
+```
+Then try to SSH in using the IP address. If you connect to another brand new wifi, unfortunately you got to redo the entire step from checking the IP address of your Jetson. The best way to control multiple devices is to connect to a common WIFI router each time you experiment.
+```bash
+ssh {JETSON_USERNAME}@${JETSON_WIFI_IP}
 ```
 > [!NOTE]
-> Replace `${JETSON_WIFI_IP}` with the actual IP address that you found in above step.
+> Replace `{JETSON_USERNAME}` and `${JETSON_WIFI_IP}` with the Jetson username and actual IP address respectively, that you found in above step.
 
 > [!NOTE]
 > Sometimes, the Wi-Fi network policy is set up in such way that it does not allow device-to-device connection (like blocking SSH port).
