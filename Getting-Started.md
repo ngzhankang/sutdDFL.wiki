@@ -23,6 +23,7 @@ Our Specs
 Setting up NVIDIA Jetson Orin Nano Dev Kit with only microSD
 ---
 Most of the info to set up can be found from the [NVIDIA Jetson Website](https://www.jetson-ai-lab.com/initial_setup_jon_sdkm.html).
+For those who set it up with a headless setup, connection of the GPIO pins and reading from terminal and related information can be referenced from [this website](https://developerwiki.proventusnova.com/How_to_NVIDIA_Jetson_Orin_Nano_UART_Console).
  
 
 Setting up Wifi Connection (How would you even `sudo update` if you don't?)
