@@ -63,6 +63,19 @@ Add, then save and exit.:
   "dns": ["8.8.8.8", "8.8.4.4"]
 }
 ```
+So once done, it should look like this:
+```json
+{
+    "runtimes": {
+        "nvidia": {
+            "args": [],
+            "path": "nvidia-container-runtime"
+        }
+    },
+    "data-root": "/mnt/microsd/docker",
+    "dns": ["8.8.8.8", "8.8.4.4"]
+}
+```
 Finally, restart docker. and verify if its working. You should see something like: `Docker Root Dir: /mnt/microsd/docker`.
 ```bash
 sudo systemctl daemon-reexec
