@@ -17,7 +17,7 @@ Our Specs
 - Ubuntu: 22.04.5 LTS
 - DP to HDMI Cable
 - 128GB A2 microSD (Best for write speed to be > 30MB/s. We chose either a U3/V30 and A1/A2 microSD card).
-- External monitor, a mouse, and a keyboard.
+- External monitor (recommended unless you know what you are doing), a mouse, and a keyboard.
  
  
 Setting up NVIDIA Jetson Orin Nano Dev Kit with only microSD
