@@ -40,7 +40,7 @@ sudo mount /dev/mmcblk0p1 /mnt/microsd
 > [!IMPORTANT]
 > The mount above will not persist after a reboot. To make it permanent, add an entry to `/etc/fstab`:
 > ```bash
-> echo "/dev/mmcblk1p1 /mnt/microsd ext4 defaults,nofail 0 2" | sudo tee -a /etc/fstab
+> echo "/dev/mmcblk0p1 /mnt/microsd ext4 defaults,nofail 0 2" | sudo tee -a /etc/fstab
 > ```
 > This ensures Docker can find its data-root directory after the Jetson restarts.
  
