@@ -233,6 +233,10 @@ Save the image as a `tar` file:
 ```bash
 sudo docker save sutd-dfl-jetson:v1 | gzip > sutd-dfl-jetson-v1.tar.gz
 ```
+Copy the `.tar` file from the Jetson device build node to your local device. In my case, I'm using Mac.
+```bash
+scp <JETSON-DEVICE-NAME>@192.168.x.x:~/SUTD/sutd-dfl-jetson-v1.tar.gz .
+```
 Distribute to all other nodes. Create a simple script on your Mac (or whichever machine can SSH to all Jetsons):
 ```bash
 #!/bin/bash
