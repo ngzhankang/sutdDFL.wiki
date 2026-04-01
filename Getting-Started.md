@@ -251,6 +251,10 @@ for node in "${NODES[@]}"; do
     echo ">>> Done: $node"
 done
 ```
+Then spread joy and distribute the build to other nodes:
+```bash
+bash distribute.sh
+```
 Run on every node:
 ```bash
 sudo docker run --runtime nvidia --net=host -v /home/$USER/SUTD:/app sutd-dfl-jetson:v1
