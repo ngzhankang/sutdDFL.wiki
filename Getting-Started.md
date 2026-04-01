@@ -255,7 +255,11 @@ Then spread joy and distribute the build to other nodes:
 ```bash
 bash distribute.sh
 ```
-Run on every node:
+Once done, the file transferred should be in `/tmp`. Move it over to `/home/SUTD/`. Once that is done, load the image first
+```bash
+sudo docker load < ~/SUTD/sutd-dfl-jetson-v1.tar.gz
+```
+Then run on every node you've transferred to:
 ```bash
 sudo docker run --runtime nvidia --net=host -v /home/$USER/SUTD:/app sutd-dfl-jetson:v1
 ```
