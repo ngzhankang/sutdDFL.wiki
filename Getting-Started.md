@@ -233,11 +233,18 @@ Save the image as a `tar` file:
 ```bash
 sudo docker save sutd-dfl-jetson:v1 | gzip > sutd-dfl-jetson-v1.tar.gz
 ```
+There are 2 ways of transmitting the file over to other nodes.
+1. Wirelessly (Local LAN)
+2. Wired Type C-to-C connection, utilising philosophy from [here only in the magical Jetson](https://www.jetson-ai-lab.com/archive/hackathon.html#physical-setup).
+
+**I'd strongly encourage you to use the 2nd way because the first method makes use of `stp` to transmit files wirelessly, which is darn slow. The 2nd method uses `scp` as well, but it exposes a direct port connection from the Jetson device to the secondary device. I will introduce both methods of doing such that there are alternatives in the event one fails.**
+
+### Transmitting wirelessly (Local LAN)
 Copy the `.tar` file from the Jetson device build node to your local device. In my case, I'm using Mac.
 ```bash
 scp <JETSON-DEVICE-NAME>@192.168.x.x:~/SUTD/sutd-dfl-jetson-v1.tar.gz .
 ```
-Distribute to all other nodes. Create a simple script on your Mac (or whichever machine can SSH to all Jetsons):
+Distribute to all other nodes. Create a simple bash file on your Mac/Windows (or whichever machine can SSH to all Jetsons):
 ```bash
 #!/bin/bash
 # distribute.sh
@@ -266,6 +273,50 @@ sudo docker run --runtime nvidia --net=host -v /home/$USER/SUTD:/app sutd-dfl-je
 When you need to update, just bump the version tag (v2, v3, etc.), rebuild on the one node, and redistribute. This way every node in your cluster is guaranteed to have an identical environment.
 
 One important thing — make sure all your Jetsons are on the same JetPack version (6.2.1). The r36.2.0 base image is built for that L4T family, so mixing JetPack versions across the cluster could cause issues.
+
+### Wired Type C-to-C connection
+What basically happens is that the Jetson Orin Nano creates a virtual Ethernet connection over Type-C cables. We need to check if its already up on your Jetson (which should be the case)
+```bash
+ifconfig usb0
+#OR
+ip addr show usb0
+```
+You should see an IP like `192.168.55.1` or `192.168.55.100` or sth similar. Then, we proceed to setup the IPv4 address if this is the first time you connect via a Type-C cable. On the Jetson,
+```bash
+sudo ip addr add 192.168.55.1/24 dev usb0
+```
+On your Mac/Windows, check if the Jetson shows up as a network interface. For Mac, go to:
+> System Settings → Network and look for a new interface (often called "RNDIS" or "USB Ethernet").
+If it appears, assign it a static IP:
+```bash
+sudo ifconfig en8 192.168.55.100 netmask 255.255.255.0
+```
+The interface name might differ — check which one appeared with:
+```bash
+ifconfig | grep -A 2 "en"
+```
+Look for a new `en` interface that wasn't there before plugging in the USB-C. Once done, check the connection:
+```bash
+ping 192.168.55.1
+```
+If it works well, then we can start to transmit the file over to your pc/laptop:
+```bash
+scp <$DEVICE_NAME>@192.168.55.1:~/sutd-dfl-jetson-v1.tar.gz .
+```
+Once that is done, we would want to transfer the main file over to other nodes. Again, we would need to establish connections from the laptop to the other nodes. For as many nodes you would want to transfer the file over, do the similar for above, but just do note that you would have to modify the IP address accordingly to where you're transmitting the file to and fro.
+
+Once done, the file transferred should be in `/tmp`. Move it over to `/home/SUTD/`. Once that is done, load the image first
+```bash
+sudo docker load < ~/SUTD/sutd-dfl-jetson-v1.tar.gz
+```
+Then run on every node you've transferred to:
+```bash
+sudo docker run --runtime nvidia --net=host -v /home/$USER/SUTD:/app sutd-dfl-jetson:v1
+```
+When you need to update, just bump the version tag (v2, v3, etc.), rebuild on the one node, and redistribute. This way every node in your cluster is guaranteed to have an identical environment.
+
+One important thing — make sure all your Jetsons are on the same JetPack version (6.2.1). The r36.2.0 base image is built for that L4T family, so mixing JetPack versions across the cluster could cause issues.
+
 
  
 Configuring Project in VS Code
