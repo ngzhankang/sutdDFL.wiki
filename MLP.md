@@ -1,6 +1,7 @@
 Contents
 ---
 1. [Clone repo into work directory of Docker](#clone-repo-into-work-directory-of-docker)
+2. [OCD-FL: A Novel Communication-Efficient Peer Selection-based Decentralized Federated Learning](#ocd-fl-a-novel-communication-efficient-peer-selection-based-decentralized-federated-learning)
 
 
 Clone repo into work directory of Docker
@@ -15,5 +16,11 @@ You should be able to access the Jupyter interface if your browser does not bloc
 <img width="1297" height="405" alt="image" src="https://github.com/user-attachments/assets/464baeef-f1ed-4a10-b970-7bd809d645f5" />
 You should have a new window that pops out with the terminal. Clone this repository over there.
 ```bash
-git clone 
+git clone https://github.com/ngzhankang/sutdDFL.git
 ```
+Now you are ready to do work! Update the repo using the terminal in the new windows when you're done for the day of work.
+
+
+[OCD-FL: A Novel Communication-Efficient Peer Selection-based Decentralized Federated Learning](https://github.com/nizar-masmoudi/decentralized-federated-learning)
+---
+
