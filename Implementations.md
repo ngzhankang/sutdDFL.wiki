@@ -23,4 +23,6 @@ Now you are ready to do work! Update the repo using the terminal in the new wind
 
 [OCD-FL: A Novel Communication-Efficient Peer Selection-based Decentralized Federated Learning](https://github.com/nizar-masmoudi/decentralized-federated-learning)
 ---
+This is a cloned implementation of the above repo. Simulators have been stripped off in order to translate the project into actual communications between Jetson nodes. The entire project can be found in `SUTD:/sutdDFL/ocdFL`.
+
 
