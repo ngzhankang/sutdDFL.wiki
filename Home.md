@@ -3,8 +3,10 @@
 
 SUTD DFL
 ---
-Lorem Ipsum
 
+Members
+---
+Tracker to see who is holding what devices
 
 | PIC       | Username     |
 | --------  | -------      |
