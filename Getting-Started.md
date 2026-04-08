@@ -63,6 +63,25 @@ ssh {JETSON_USERNAME}@${JETSON_WIFI_IP}
 > USB Device Mode still allows you to communicate to Jetson via the USB cable from your PC locally, but that would limit only one PC to access Jetson.
 > If you want to have multiple PCs (like of your team members) access Jetson as a server at the same time, but the Wi-Fi network does not allow device-to-device connection, one alternative solution is to bring a Wi-Fi router and form a local network.
  
+In the event you find it too annoying to find the IP address of the Jetson Devices (maybe because you have to keep shifting locations/connected to different WIFI/etc.), you can set give each Jetson a *fixed hostname* and use mDNS (avahi) so they resolve as `<JETSON_USERNAME>.local` regardless of network.
+
+On each Jetson device,
+```bash
+sudo hostnamectl set-hostname <JETSON_USERNAME>
+sudo apt install -y avahi-daemon
+sudo systemctl enable avahi-daemon
+```
+
+Now from any device on the same network:
+```bash
+ping <JETSON_USERNAME>.local
+```
+
+This works on hotspot, WiFi router, anywhere — the IP changes but the `.local` hostname always resolves. So next time when you want to ssh to your Jetson devices from your laptop, simply do this:
+```bash
+ssh user@<JETSON_USERNAME>.local
+```
+
 
 Setting up Docker to store experiments
 ---
