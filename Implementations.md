@@ -25,6 +25,6 @@ Now you are ready to do work! Update the repo using the terminal in the new wind
 ---
 This is a cloned implementation of the above repo. Simulators have been stripped off in order to translate the project into actual communications between Jetson nodes. The entire project can be found in `SUTD:/sutdDFL/ocdFL`.
 
-More info about implementation can be found at the subfolder directory [here](https://github.com/ngzhankang/sutdDFL/tree/c68f4168ff2d4468f57b3c93d5029e67e5c66812/ocdFL).
+More info about implementation can be found at the subfolder directory [here](https://github.com/ngzhankang/sutdDFL/tree/main/ocdFL).
 
 
