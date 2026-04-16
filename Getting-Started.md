@@ -156,7 +156,8 @@ Add, then save and exit.:
 ```json
 {
   "data-root": "/mnt/microsd/docker",
-  "dns": ["8.8.8.8", "8.8.4.4"]
+  "dns": ["8.8.8.8", "8.8.4.4"],
+  "default-runtime": "nvidia"
 }
 ```
 So once done, it should look like this:
@@ -169,7 +170,8 @@ So once done, it should look like this:
         }
     },
     "data-root": "/mnt/microsd/docker",
-    "dns": ["8.8.8.8", "8.8.4.4"]
+    "dns": ["8.8.8.8", "8.8.4.4"],
+    "default-runtime": "nvidia"
 }
 ```
 Finally, restart docker. and verify if its working. You should see something like: `Docker Root Dir: /mnt/microsd/docker`.
