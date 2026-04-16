@@ -25,6 +25,43 @@ Setting up NVIDIA Jetson Orin Nano Dev Kit with only microSD
 ---
 Most of the info to set up can be found from the [NVIDIA Jetson Website](https://www.jetson-ai-lab.com/initial_setup_jon_sdkm.html).
 For those who set it up with a headless setup, connection of the GPIO pins and reading from terminal and related information can be referenced from [this website](https://developerwiki.proventusnova.com/How_to_NVIDIA_Jetson_Orin_Nano_UART_Console). You can also refer to [right here from the OG NVIDIA documentation.](https://docs.nvidia.com/jetson/archives/r35.4.1/DeveloperGuide/text/AT/BoardAutomation.html#uart-access)
+
+For setting up in headless mode, NVIDIA highly recommends to setup via *Linux OS*, but its totally fine if you don't have one. First flash the microSD card from the [NVIDIA Jetson Website](https://www.jetson-ai-lab.com/initial_setup_jon_sdkm.html). Once that is done, refer to the below steps for the OS that you're using:
+
+<details>
+<summary>Setup for macOS:</summary>
+
+### Setup for macOS
+> [!NOTE]
+> For this setup, you don't have to put the Jetson Orin Nano device in force recovery mode.
+1. Before powering on the device, connect the device to your host computer via a Type-C to C cable. Once done, power on the Jetson. For macOS, most of the time the device will be shown as `/dev/cu.usbmodem*`.
+2. Run this command in your host terminal to see which one is active. It usually takes a while for it to be rendered out.
+```bash
+ls /dev/cu.usb* /dev/cu.usbmodem*
+```
+- If you see `/dev/cu.usbmodem14101...`, use that.
+- If you see `/dev/cu.usbserial-FT0RVWSW`, or something like that, use that.
+3. This is assuming you have `screen` already installed. Run the screen command.
+```bash
+# Replace <port_name> with your actual device name from step 2
+screen /dev/cu.<port_name> 115200
+```
+4. Follow the system configuration wizard. In any case if you wish to exit the wizard, press `Control + A`, followed by `K` then `Y`. If the screen is still black, press `Enter` a few times on your keyboard to sort of wake it up.
+5. Once setup is done, reboot the entire device once again to trigger final firmware update (if any).
+6. Before shutting down the system (or if you wanna switch over to setup wifi connection for SSH, activate MAXN SUPER mode using this command:
+```bash
+sudo nvpmodel -m 2
+```
+7. Once all is done, you may proceed with the uncollapsed section.
+</details>
+
+<details>
+<summary>Setup for WindowsOS:</summary>
+
+### Setup for WindowsOS
+stilll a WIP
+</details>
+
  
 
 Setting up Wifi Connection (How would you even `sudo update` if you don't?)
