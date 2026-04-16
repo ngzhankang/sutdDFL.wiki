@@ -12,6 +12,8 @@ Tracker to see who is holding what devices
 | --------  | -------      |
 | Zhan Kang | sutdJetson1  |
 | Zhan Kang | sutdJetson2  |
+| Zhan Kang | sutdJetson4  |
+| Zhan Kang | sutdJetson5  |
 | Zhan Kang | NOT SET UP   |
 | Skylar    | orinnano1    |
 | Skylar    | orinnano2    |
@@ -25,4 +27,5 @@ Members
 ---
 - Prof Marie Therese SIEW
 - Lucas LIEW
+- Skylar
 - NG Zhan Kang
