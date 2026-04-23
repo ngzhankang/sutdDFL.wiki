@@ -291,11 +291,12 @@ Save the image as a `tar` file:
 ```bash
 sudo docker save sutd-dfl-jetson:v1 | gzip > sutd-dfl-jetson-v1.tar.gz
 ```
-There are 2 ways of transmitting the file over to other nodes.
+There are 3 ways of transmitting the file over to other nodes.
 1. Wirelessly (Local LAN)
 2. Wired Type C-to-C connection, utilising philosophy from [here only in the magical Jetson](https://www.jetson-ai-lab.com/archive/hackathon.html#physical-setup).
+3. GitHub Container Registry (GHCR) — pull from anywhere, no laptop needed.
 
-**I'd strongly encourage you to use the 2nd way because the first method makes use of `stp` to transmit files wirelessly, which is darn slow. The 2nd method uses `scp` as well, but it exposes a direct port connection from the Jetson device to the secondary device. I will introduce both methods of doing such that there are alternatives in the event one fails.**
+**I'd strongly encourage you to use the 2nd way because the first method makes use of `stp` to transmit files wirelessly, which is darn slow. The 2nd method uses `scp` as well, but it exposes a direct port connection from the Jetson device to the secondary device. The 3rd method is the most convenient if your Jetsons have internet access, as it requires no file transfer at all. I will introduce both methods of doing such that there are alternatives in the event one fails.**
 
 ### Transmitting wirelessly (Local LAN)
 Copy the `.tar` file from the Jetson device build node to your local device. In my case, I'm using Mac.
@@ -371,6 +372,48 @@ Then run on every node you've transferred to:
 ```bash
 sudo docker run --runtime nvidia --net=host -v /home/$USER/SUTD:/app sutd-dfl-jetson:v1
 ```
+
+### GitHub Container Registry (GHCR)
+This method requires no file transfer between devices. The image is stored publicly on GHCR and any Jetson with internet access can pull it directly — no login required.
+
+On the build node (one-time setup), push the image to GHCR. First, create a GitHub Personal Access Token (PAT) with write:packages, read:packages, and delete:packages scopes at [github.com/settings/tokens](https://github.com/settings/tokens). Then save it as an environment variable so it is never hardcoded:
+```bash
+# Add to ~/.bashrc on the build node only
+export GITHUB_PAT=your_token_here
+source ~/.bashrc
+```
+
+Then tag and push:
+```bash
+sudo docker tag sutd-dfl-jetson:v1 ghcr.io/ngzhankang/sutd-dfl-jetson:v1
+echo $GITHUB_PAT | sudo docker login ghcr.io -u ngzhankang --password-stdin
+sudo docker push ghcr.io/ngzhankang/sutd-dfl-jetson:v1
+```
+
+On every other node (no login needed, image is public):
+```bash
+sudo docker pull ghcr.io/ngzhankang/sutd-dfl-jetson:v1
+```
+
+Then run:
+```bash
+sudo docker run --runtime nvidia --net=host -v /home/$USER/SUTD:/app sutd-dfl-jetson:v1
+```
+
+When you need to update, bump the version tag, rebuild on any node that has the changes, and push again. Only the pushing node needs `$GITHUB_PAT`.
+```bash
+sudo docker build --network=host -t sutd-dfl-jetson:v2 .
+sudo docker tag sutd-dfl-jetson:v2 ghcr.io/ngzhankang/sutd-dfl-jetson:v2
+echo $GITHUB_PAT | sudo docker login ghcr.io -u ngzhankang --password-stdin
+sudo docker push ghcr.io/ngzhankang/sutd-dfl-jetson:v2
+
+# On all other nodes
+sudo docker pull ghcr.io/ngzhankang/sutd-dfl-jetson:v2
+```
+
+> [!NOTE]
+> The GHCR method requires internet access on each Jetson. If you are operating in a fully air-gapped environment (no internet, hotspot only), use Method 1 or 2 instead.
+
 When you need to update, just bump the version tag (v2, v3, etc.), rebuild on the one node, and redistribute. This way every node in your cluster is guaranteed to have an identical environment.
 
 One important thing — make sure all your Jetsons are on the same JetPack version (6.2.1). The r36.2.0 base image is built for that L4T family, so mixing JetPack versions across the cluster could cause issues.
