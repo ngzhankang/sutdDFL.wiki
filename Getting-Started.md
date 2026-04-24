@@ -255,7 +255,7 @@ Building And Running The Container
 ---
 Build the docker image using:
 ```bash
-sudo docker build --network=host -t sutd-dfl-jetson:v1 .
+sudo docker build --network=host -t sutd-dfl-jetson:v2 .
 ```
 When you need to update, just bump the version tag (v2, v3, etc.), rebuild on the one node, and redistribute. This way every node in your cluster is guaranteed to have an identical environment.
 
@@ -264,15 +264,15 @@ When you need to update, just bump the version tag (v2, v3, etc.), rebuild on th
 
 Verify that it work:
 ```bash
-sudo docker run --runtime nvidia --net=host -it sutd-dfl-jetson:v1 python3 -c "import torch; print(torch.__version__); print('CUDA:', torch.cuda.is_available())"
+sudo docker run --runtime nvidia --net=host -it sutd-dfl-jetson:v2 python3 -c "import torch; print(torch.__version__); print('CUDA:', torch.cuda.is_available())"
 ```
 Run the container with GPU support, shared network, port forwarding, and volume mounting to access your local project files from within the container:
 ```bash
-sudo docker run --runtime nvidia --net=host -v /home/<YOUR_USERNAME>/SUTD:/app sutd-dfl-jetson:v1
+sudo docker run --runtime nvidia --net=host -v /home/<YOUR_USERNAME>/SUTD:/app sutd-dfl-jetson:v2
 ```
 If you want to do direct testing/troubleshooting of the docker container, use this command:
 ```bash
-sudo docker run --runtime nvidia --net=host -it -v /home/<YOUR_USERNAME>/SUTD:/app sutd-dfl-jetson:v1 /bin/bash
+sudo docker run --runtime nvidia --net=host -it -v /home/<YOUR_USERNAME>/SUTD:/app sutd-dfl-jetson:v2 /bin/bash
 ```
  
 You can now access the Jupyter Notebook server on your Jetson or a connected computer by navigating to:
@@ -285,11 +285,11 @@ Creating a Docker Container, build, run, and distribute to other Jetson devices
 ---
 Once done building the container, verify if it works on the build node (the Jetson that you build on)
 ```bash
-sudo docker run --runtime nvidia --net=host -it sutd-dfl-jetson:v1 python3 -c "import torch; print(torch.__version__); print('CUDA:', torch.cuda.is_available())"
+sudo docker run --runtime nvidia --net=host -it sutd-dfl-jetson:v2 python3 -c "import torch; print(torch.__version__); print('CUDA:', torch.cuda.is_available())"
 ```
 Save the image as a `tar` file:
 ```bash
-sudo docker save sutd-dfl-jetson:v1 | gzip > sutd-dfl-jetson-v1.tar.gz
+sudo docker save sutd-dfl-jetson:v2 | gzip > sutd-dfl-jetson-v2.tar.gz
 ```
 There are 3 ways of transmitting the file over to other nodes.
 1. Wirelessly (Local LAN)
@@ -301,14 +301,14 @@ There are 3 ways of transmitting the file over to other nodes.
 ### Transmitting wirelessly (Local LAN)
 Copy the `.tar` file from the Jetson device build node to your local device. In my case, I'm using Mac.
 ```bash
-scp <JETSON-DEVICE-NAME>@192.168.x.x:~/SUTD/sutd-dfl-jetson-v1.tar.gz .
+scp <JETSON-DEVICE-NAME>@192.168.x.x:~/SUTD/sutd-dfl-jetson-v2.tar.gz .
 ```
 Distribute to all other nodes. Create a simple bash file on your Mac/Windows (or whichever machine can SSH to all Jetsons):
 ```bash
 #!/bin/bash
 # distribute.sh
 NODES=("sutdjetson2@192.168.x.x" "sutdjetson3@192.168.x.x" "sutdjetson4@192.168.x.x")
-IMAGE_FILE="sutd-dfl-jetson-v1.tar.gz"
+IMAGE_FILE="sutd-dfl-jetson-v2.tar.gz"
 
 for node in "${NODES[@]}"; do
     echo ">>> Deploying to $node"
@@ -323,11 +323,11 @@ bash distribute.sh
 ```
 Once done, the file transferred should be in `/tmp`. Move it over to `/home/SUTD/`. Once that is done, load the image first
 ```bash
-sudo docker load < ~/SUTD/sutd-dfl-jetson-v1.tar.gz
+sudo docker load < ~/SUTD/sutd-dfl-jetson-v2.tar.gz
 ```
 Then run on every node you've transferred to:
 ```bash
-sudo docker run --runtime nvidia --net=host -v /home/$USER/SUTD:/app sutd-dfl-jetson:v1
+sudo docker run --runtime nvidia --net=host -v /home/$USER/SUTD:/app sutd-dfl-jetson:v2
 ```
 When you need to update, just bump the version tag (v2, v3, etc.), rebuild on the one node, and redistribute. This way every node in your cluster is guaranteed to have an identical environment.
 
@@ -360,17 +360,17 @@ ping 192.168.55.1
 ```
 If it works well, then we can start to transmit the file over to your pc/laptop:
 ```bash
-scp <$DEVICE_NAME>@192.168.55.1:~/sutd-dfl-jetson-v1.tar.gz .
+scp <$DEVICE_NAME>@192.168.55.1:~/sutd-dfl-jetson-v2.tar.gz .
 ```
 Once that is done, we would want to transfer the main file over to other nodes. Again, we would need to establish connections from the laptop to the other nodes. For as many nodes you would want to transfer the file over, do the similar for above, but just do note that you would have to modify the IP address accordingly to where you're transmitting the file to and fro.
 
 Once done, the file transferred should be in `/tmp`. Move it over to `/home/SUTD/`. Once that is done, load the image first
 ```bash
-sudo docker load < ~/SUTD/sutd-dfl-jetson-v1.tar.gz
+sudo docker load < ~/SUTD/sutd-dfl-jetson-v2.tar.gz
 ```
 Then run on every node you've transferred to:
 ```bash
-sudo docker run --runtime nvidia --net=host -v /home/$USER/SUTD:/app sutd-dfl-jetson:v1
+sudo docker run --runtime nvidia --net=host -v /home/$USER/SUTD:/app sutd-dfl-jetson:v2
 ```
 
 ### GitHub Container Registry (GHCR)
@@ -385,27 +385,27 @@ source ~/.bashrc
 
 Then tag and push:
 ```bash
-sudo docker tag sutd-dfl-jetson:v1 ghcr.io/ngzhankang/sutd-dfl-jetson:v1
+sudo docker tag sutd-dfl-jetson:v2 ghcr.io/ngzhankang/sutd-dfl-jetson:v2
 echo $GITHUB_PAT | sudo docker login ghcr.io -u ngzhankang --password-stdin
-sudo docker push ghcr.io/ngzhankang/sutd-dfl-jetson:v1
+sudo docker push ghcr.io/ngzhankang/sutd-dfl-jetson:v2
 ```
 
 On every other node (no login needed, image is public):
 ```bash
-sudo docker pull ghcr.io/ngzhankang/sutd-dfl-jetson:v1
+sudo docker pull ghcr.io/ngzhankang/sutd-dfl-jetson:v2
 ```
 
 Then run:
 ```bash
-sudo docker run --runtime nvidia --net=host -v /home/$USER/SUTD:/app sutd-dfl-jetson:v1
+sudo docker run --runtime nvidia --net=host -v /home/$USER/SUTD:/app sutd-dfl-jetson:v2
 ```
 
 When you need to update, bump the version tag, rebuild on any node that has the changes, and push again. Only the pushing node needs `$GITHUB_PAT`.
 ```bash
-sudo docker build --network=host -t sutd-dfl-jetson:v2 .
-sudo docker tag sutd-dfl-jetson:v2 ghcr.io/ngzhankang/sutd-dfl-jetson:v2
+sudo docker build --network=host -t sutd-dfl-jetson:v3 .
+sudo docker tag sutd-dfl-jetson:v3 ghcr.io/ngzhankang/sutd-dfl-jetson:v3
 echo $GITHUB_PAT | sudo docker login ghcr.io -u ngzhankang --password-stdin
-sudo docker push ghcr.io/ngzhankang/sutd-dfl-jetson:v2
+sudo docker push ghcr.io/ngzhankang/sutd-dfl-jetson:v3
 
 # On all other nodes
 sudo docker pull ghcr.io/ngzhankang/sutd-dfl-jetson:v2
