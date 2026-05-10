@@ -283,6 +283,11 @@ If you want to do direct testing/troubleshooting of the docker container, use th
 ```bash
 sudo docker run --runtime nvidia --net=host -it -v /home/<YOUR_USERNAME>/SUTD:/app sutd-dfl-jetson:v3 /bin/bash
 ```
+
+If you want to see what docker images are on the device,
+```bash
+sudo docker images | grep sutd-dfl
+```
  
 You can now access the Jupyter Notebook server on your Jetson or a connected computer by navigating to:
 ```url
