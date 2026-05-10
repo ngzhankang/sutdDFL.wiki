@@ -288,6 +288,11 @@ If you want to see what docker images are on the device,
 ```bash
 sudo docker images | grep sutd-dfl
 ```
+
+You can see the docker names like this:
+```bash
+sudo docker ps
+```
  
 You can now access the Jupyter Notebook server on your Jetson or a connected computer by navigating to:
 ```url
@@ -341,7 +346,7 @@ sudo docker load < ~/SUTD/sutd-dfl-jetson-v3.tar.gz
 ```
 Then run on every node you've transferred to:
 ```bash
-sudo docker run --runtime nvidia --net=host -v /home/$USER/SUTD:/app sutd-dfl-jetson:v2
+sudo docker run --runtime nvidia --net=host -v /home/$USER/SUTD:/app sutd-dfl-jetson:v3
 ```
 When you need to update, just bump the version tag (v2, v3, etc.), rebuild on the one node, and redistribute. This way every node in your cluster is guaranteed to have an identical environment.
 
