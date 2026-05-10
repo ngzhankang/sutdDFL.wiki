@@ -406,7 +406,7 @@ sudo docker pull ghcr.io/ngzhankang/sutd-dfl-jetson:v3
 
 Then run:
 ```bash
-sudo docker run -it --runtime nvidia --net=host --dns 8.8.8.8 -v /home/$USER/SUTD:/app ghcr.io/ngzhankang/sutd-dfl-jetson:v3 bash
+sudo docker run -it --runtime nvidia --net=host --dns 8.8.8.8 -v /home/$USER/SUTD:/app ghcr.io/ngzhankang/sutd-dfl-jetson:v3
 ```
 
 When you need to update, bump the version tag, rebuild on any node that has the changes, and push again. Only the pushing node needs `$GITHUB_PAT`.
