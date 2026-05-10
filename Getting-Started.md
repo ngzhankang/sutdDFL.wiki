@@ -116,7 +116,7 @@ ping <JETSON_USERNAME>.local
 
 This works on hotspot, WiFi router, anywhere — the IP changes but the `.local` hostname always resolves. So next time when you want to ssh to your Jetson devices from your laptop, simply do this:
 ```bash
-ssh user@<JETSON_USERNAME>.local
+ssh <JETSON_USERNAME>@<JETSON_USERNAME>.local
 ```
 
 
