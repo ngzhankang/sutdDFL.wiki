@@ -131,7 +131,7 @@ Here, we will introduce how to connect to the school wifi from your terminal. Th
 First, in your terminal, refresh the list of wifi available:
 ```bash
 sudo nmcli device wifi rescan
-nbcli device wifi list
+nmcli device wifi list
 ```
 
 Once done, ensure that `SUTD_Wifi` is present in the list. We will then connect to the SUTD Wifi. Configs I took reference from [here.](https://gist.github.com/flamanta/dbf769c50e597205f386fd56daa24c4c)
