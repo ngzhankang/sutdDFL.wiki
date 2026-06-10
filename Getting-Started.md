@@ -119,6 +119,37 @@ This works on hotspot, WiFi router, anywhere — the IP changes but the `.local`
 ssh <JETSON_USERNAME>@<JETSON_USERNAME>.local
 ```
 
+Connecting to SUTD Wifi via VS Code
+---
+> [!IMPORTANT]  
+> YOU MUST connect to your jetson using a USB-to-TTL cable or a Type C-to-C cable before proceeding this part. Failure to do so will result in connection lost when your jetson connects to the new wifi. This also implies that your jetson IP address will also change.
+
+To set up and toy around with the jetson via VS Code, refer to [here](https://www.jetson-ai-lab.com/tutorials/getting-started-with-jetson/#use-vs-code-or-cursor-for-remote-development).
+
+Here, we will introduce how to connect to the school wifi from your terminal. This is assuming that you have established a ssh connection to your jetson via VS Code for easy development.
+
+First, in your terminal, refresh the list of wifi available:
+```bash
+sudo nmcli device wifi rescan
+nbcli device wifi list
+```
+
+Once done, ensure that `SUTD_Wifi` is present in the list. We will then connect to the SUTD Wifi. Configs I took reference from [here.](https://gist.github.com/flamanta/dbf769c50e597205f386fd56daa24c4c)
+```bash
+sudo nmcli connection add type wifi con-name "SUTD_Wifi" ifname wlP1p1s0 ssid "SUTD_Wifi" -- wifi-sec.key-mgmt wpa-eap 802-1x.eap peap 802-1x.phase2-auth mschapv2 802-1x.identity "SUTDSTU\<STUDENT_ID>"
+```
+
+Once that is done, you should see `Connection 'SUTD_Wifi' (cbfc5c93-5b95-4ca4-8120-5c48f15beb2a) successfully added.`. Now, we need to add password and disable CA checks.
+```bash
+sudo nmcli connection modify "SUTD_Wifi" \
+  802-1x.password "<YOUR_PASSWORD_HERE>" \
+  802-1x.ca-cert ""
+```
+
+Once done, we will finally connect to the SUTD Wifi. You should be successfully connected by now.
+```bash
+sudo nmcli connection up "SUTD_Wifi"
+```
 
 Setting up Docker to store experiments
 ---
